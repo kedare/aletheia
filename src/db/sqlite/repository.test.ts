@@ -391,10 +391,31 @@ describe("SqliteRepository", () => {
       const recentCert = makeCert({ seenAt: now });
       await repo.insertBatch([oldCert, recentCert]);
 
-      await repo.cleanup(90);
+      const deleted = await repo.cleanup(90);
+      expect(deleted).toBe(1);
       const remaining = await repo.getRecent(10);
       expect(remaining).toHaveLength(1);
       expect(remaining[0]!.fingerprint).toBe(recentCert.fingerprint);
+    });
+
+    test("FTS index stays consistent after cleanup merge", async () => {
+      const now = Math.floor(Date.now() / 1000);
+      const oldCert = makeCert({ domains: ["cleanup-old.example.com"], seenAt: now - 100 * 86400 });
+      const recentCert = makeCert({ domains: ["cleanup-recent.example.com"], seenAt: now });
+      await repo.insertBatch([oldCert, recentCert]);
+
+      await repo.cleanup(90);
+
+      expect((await repo.search("cleanup-old", { page: 1, limit: 50 })).total).toBe(0);
+      const found = await repo.search("cleanup-recent", { page: 1, limit: 50 });
+      expect(found.total).toBe(1);
+      expect(found.certificates[0]!.fingerprint).toBe(recentCert.fingerprint);
+    });
+
+    test("returns 0 when nothing to delete", async () => {
+      const now = Math.floor(Date.now() / 1000);
+      await repo.insertBatch([makeCert({ seenAt: now })]);
+      expect(await repo.cleanup(90)).toBe(0);
     });
   });
 });

@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ── Build stage ──────────────────────────────────────────────────────────────
-FROM oven/bun:1.3.3 AS builder
+FROM oven/bun:1.5.0 AS builder
 
 WORKDIR /app
 
@@ -15,12 +15,13 @@ COPY . .
 # GIT_COMMIT is passed at build time (e.g. --build-arg GIT_COMMIT=$(git rev-parse --short HEAD))
 ARG GIT_COMMIT=dev
 
-RUN bun build src/index.ts \
-    --compile \
-    --bytecode \
-    --sourcemap \
-    --minify \
-    --target=bun-linux-x64 \
+# `bun compile` = `bun build --compile --aot`: compiles JS/TS ahead of time to
+# machine code. .env autoload is off by default with AOT, so re-enable it to
+# keep the same behaviour as the previous `bun build --compile` binary.
+# AOT cannot cross-compile: the binary targets the build platform of this stage.
+RUN bun compile --no-script src/index.ts \
+    --production \
+    --compile-autoload-dotenv \
     --define "GIT_COMMIT=\"${GIT_COMMIT}\"" \
     --outfile out/aletheia
 

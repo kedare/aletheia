@@ -343,7 +343,7 @@ export class SqliteRepository implements CertificateRepository {
 
     if (deleted > 0) {
       log.info("Cleanup completed, deleted {deleted} rows older than {olderThanDays} days", { deleted, olderThanDays });
-      await sql`INSERT INTO certificates_fts(certificates_fts) VALUES('merge=500')`.execute(this.db);
+      await sql`INSERT INTO certificates_fts(certificates_fts, rank) VALUES('merge', 500)`.execute(this.db);
     }
 
     return deleted;

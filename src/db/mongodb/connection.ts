@@ -1,4 +1,4 @@
-import { MongoClient, type Db, type IndexSpecification, type CreateIndexesOptions } from "mongodb";
+import { MongoClient, type Db, type IndexSpecification, type IndexOptions } from "mongodb";
 import type { CertificateDocument } from "./schema.ts";
 import { getLogger } from "../../utils/logger.ts";
 import type { Config } from "../../config.ts";
@@ -48,7 +48,7 @@ export async function connectMongo(mongoCfg: Config["mongo"], skipIndexManagemen
     };
 
     // Helper to create index with error handling
-    const createIndexSafe = async (spec: IndexSpecification, options: CreateIndexesOptions, name: string) => {
+    const createIndexSafe = async (spec: IndexSpecification, options: IndexOptions, name: string) => {
       await certs.createIndex(spec, options).catch((err) => {
         log.debug("Index creation for {name}: {error}", { name, error: String(err) });
       });

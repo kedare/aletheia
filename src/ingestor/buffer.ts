@@ -26,7 +26,7 @@ export class BatchBuffer {
     });
 
     // Monitor queue size and warn when getting full
-    this.queue.on("active", () => {
+    this.queue.addEventListener("active", () => {
       const size = this.queue.size;
       if (size >= maxQueueSize * 0.8) {
         const now = Date.now();
