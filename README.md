@@ -18,7 +18,7 @@ Open http://localhost:3000
 
 ## Technology Stack
 
-- **Runtime**: [Bun](https://bun.sh/) - Fast all-in-one JavaScript runtime
+- **Runtime**: [Bun](https://bun.sh/) ≥ 1.5 - Fast all-in-one JavaScript runtime
 - **Web Framework**: [Hono](https://hono.dev/) - Ultrafast web framework for the edge
 - **UI**: Server-rendered JSX + [HTMX](https://htmx.org/) for dynamic interactions
 - **Databases**:
@@ -351,8 +351,14 @@ bun run dev       # Start with watch mode
 bun run start     # Production start
 bun run check     # TypeScript type-check
 bun test          # Run tests
-bun compile       # Build self-contained binary to out/aletheia
+bun compile       # AOT-compile a native binary to out/aletheia (runs the `compile` script)
+bun run compile:linux  # Cross-compile a linux-x64 binary (bytecode, no AOT)
 ```
+
+`bun compile` (Bun 1.5+) compiles the code ahead of time to machine code. AOT is experimental and
+cannot cross-compile: it always targets the machine it runs on. To build a Linux binary from another
+OS, use `bun run compile:linux` (the same bytecode build `bun build --compile` produced before), or
+build the Docker image.
 
 ### Database Migrations
 
@@ -369,7 +375,7 @@ Migrations run automatically on startup. See [MIGRATIONS.md](MIGRATIONS.md) for 
 ### Using the Compiled Binary
 
 ```bash
-# Compile to standalone binary
+# Compile to standalone binary (AOT, for the current platform)
 bun compile
 
 # Binary includes all dependencies and assets
@@ -387,9 +393,9 @@ PORT=3000 \
 Create a `Dockerfile`:
 
 ```dockerfile
-FROM oven/bun:1 AS builder
+FROM oven/bun:1.5 AS builder
 WORKDIR /app
-COPY package.json bun.lockb ./
+COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run compile

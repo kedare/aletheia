@@ -3,33 +3,35 @@
   "module": "src/index.ts",
   "type": "module",
   "private": true,
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "bun run --watch src/index.ts serve",
     "start": "bun run src/index.ts serve",
     "check": "bun x tsc --noEmit",
     "test": "bun test",
-    "compile": "bun build src/index.ts --compile --bytecode --sourcemap --minify --target=bun-linux-x64 --outfile out/aletheia",
-    "compile:smol": "bun build src/index.ts --compile --bytecode --sourcemap --minify --target=bun-linux-x64 --compile-exec-argv=\"--smol\" --outfile out/aletheia",
+    "compile": "bun compile --no-script src/index.ts --production --compile-autoload-dotenv --outfile out/aletheia",
+    "compile:smol": "bun compile --no-script src/index.ts --production --compile-autoload-dotenv --compile-exec-argv=\"--smol\" --outfile out/aletheia",
+    "compile:linux": "bun compile --no-script --no-aot src/index.ts --production --bytecode --sourcemap --target=bun-linux-x64 --outfile out/aletheia",
     "clean": "rm -rf out/"
   },
   "dependencies": {
-    "@clickhouse/client-web": "^1.18.2",
-    "@logtape/logtape": "^0.12.0",
-    "commander": "^12.1.0",
-    "croner": "^10.0.1",
-    "hono": "^4.7.0",
-    "kysely": "^0.27.0",
-    "kysely-bun-sqlite": "^0.3.0",
-    "mongodb": "^6.12.0",
-    "p-queue": "^9.1.0",
+    "@clickhouse/client-web": "^1.26.0",
+    "@logtape/logtape": "^2.4.3",
+    "commander": "^15.1.0",
+    "croner": "^11.2.1",
+    "hono": "^5.0.7",
+    "kysely": "^0.29.10",
+    "kysely-bun-sqlite": "^0.4.0",
+    "mongodb": "^8.0.0",
+    "p-queue": "^10.0.0",
     "psl": "^1.15.0",
-    "ws": "^8.18.0"
+    "ws": "^8.23.4"
   },
   "devDependencies": {
-    "@types/bun": "latest",
-    "@types/ws": "^8.5.0"
+    "@types/bun": "^1.5.0",
+    "@types/ws": "^8.18.2"
   },
   "peerDependencies": {
-    "typescript": "^5"
+    "typescript": "^7"
   }
 }

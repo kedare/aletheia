@@ -2,7 +2,7 @@
 
 ## Quick Reference
 
-- **Runtime**: Bun (use `bun` not `node`)
+- **Runtime**: Bun ≥ 1.5 (use `bun` not `node`)
 - **Framework**: Hono (JSX server-rendered) + HTMX
 - **Database**: SQLite via Kysely + FTS5 trigram search (also MongoDB, ClickHouse)
 - **Entry point**: `src/index.ts`
@@ -13,7 +13,8 @@
 - `bun run start` — Production start
 - `bun run check` — TypeScript type-check
 - `bun test` — Run tests
-- `bun compile` — Build self-contained binary to `out/aletheia`
+- `bun compile` — AOT-compile a native binary to `out/aletheia` for the host platform (runs the `compile` script; AOT can't cross-compile)
+- `bun run compile:linux` — Cross-compile a linux-x64 binary (`--no-aot --bytecode`)
 
 ## Architecture
 
